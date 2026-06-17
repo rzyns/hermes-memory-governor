@@ -1,0 +1,128 @@
+# Example provider capability fixtures for memory_governor v1.
+# These define the typed capability records for built-in, Honcho, Holographic, and generic fallback.
+
+capabilities:
+  - provider_id: "builtin"
+    version: "1"
+    source:
+      source_id: "builtin"
+      display_name: "Hermes Built-in Memory"
+      locality: "LOCAL_ONLY"
+      identity_scope: ["profile"]
+      recall_modes:
+        - "SYSTEM_PROMPT_BLOCK"
+        - "PREFETCH"
+      write_classes: ["add", "replace", "remove"]
+      maintenance:
+        - "DELETE"
+        - "REDACT"
+        - "SUPERSEDE"
+        - "LIST"
+      provenance_shape: "file_path_and_entry_text"
+      secret_refs: false
+      adapter_priority: 0
+      write_gate: "ALLOW"
+      notes: "Local profile-scoped files; frozen snapshot injected at session start; bounded char caps."
+    features:
+      - "prompt_snapshot"
+      - "bounded_store"
+      - "threat_scan"
+      - "atomic_write"
+      - "duplicate_prevention"
+      - "drift_detection"
+    config_required: []
+    config_optional:
+      memory_cap: 2200
+      user_cap: 1375
+    health_check_command: null
+    circuit_breaker_threshold: 3
+
+  - provider_id: "honcho"
+    version: "1"
+    source:
+      source_id: "honcho"
+      display_name: "Honcho"
+      locality: "CLOUD"
+      identity_scope: ["workspace", "peer", "session"]
+      recall_modes:
+        - "PREFETCH"
+        - "TOOL_SEARCH"
+        - "TOOL_PROFILE"
+        - "TOOL_REASONING"
+        - "TOOL_CONCLUDE"
+      write_classes: ["message_persist", "conclusion", "peer_card_update"]
+      maintenance:
+        - "DELETE"
+        - "EXPLAIN"
+      provenance_shape: "messages_and_session_context"
+      secret_refs: true
+      adapter_priority: 0
+      write_gate: "STAGE"
+      notes: "Cloud or self-hosted; strong identity/session semantics; synthesized outputs need provenance."
+    features:
+      - "hybrid_recall"
+      - "context_recall"
+      - "dialectic_reasoning"
+      - "peer_modeling"
+      - "session_strategy"
+    config_required: ["api_key"]
+    config_optional:
+      endpoint: "https://api.honcho.dev"
+      workspace_id: "default"
+    health_check_command: null
+    circuit_breaker_threshold: 3
+
+  - provider_id: "holographic"
+    version: "1"
+    source:
+      source_id: "holographic"
+      display_name: "Holographic"
+      locality: "LOCAL_ONLY"
+      identity_scope: ["profile"]
+      recall_modes:
+        - "PREFETCH"
+        - "TOOL_SEARCH"
+      write_classes: ["fact_add", "fact_update", "fact_remove"]
+      maintenance:
+        - "DELETE"
+        - "REDACT"
+        - "SUPERSEDE"
+        - "LIST"
+        - "EXPLAIN"
+      provenance_shape: "fact_ids_trust_counts"
+      secret_refs: false
+      adapter_priority: 1
+      write_gate: "ALLOW"
+      notes: "Local SQLite; good inspectability; fact IDs and trust; no injection scan in provider facts."
+    features:
+      - "fts5_search"
+      - "optional_hrr"
+      - "trust_feedback"
+      - "auto_extract"
+      - "mirror_builtin_add"
+    config_required: []
+    config_optional:
+      db_path: "$HERMES_HOME/memory_store.db"
+    health_check_command: null
+    circuit_breaker_threshold: 3
+
+  - provider_id: "generic"
+    version: "1"
+    source:
+      source_id: "generic"
+      display_name: "Generic Fallback"
+      locality: "UNKNOWN"
+      identity_scope: []
+      recall_modes: []
+      write_classes: []
+      maintenance: []
+      provenance_shape: "unknown"
+      secret_refs: false
+      adapter_priority: 3
+      write_gate: "BLOCK"
+      notes: "Unknown provider; no assumed safety; read-only or explicit opt-in only."
+    features: []
+    config_required: []
+    config_optional: {}
+    health_check_command: null
+    circuit_breaker_threshold: 3

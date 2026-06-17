@@ -1,0 +1,20 @@
+name: memory_governor
+version: "0.1.0"
+description: "Local memory governance shell with policy evaluation, audit substrate, and normalized tool surface."
+author: "Janusz (rzyns) & Contributors"
+hooks: []
+# All 11 provider tools are exposed at runtime. The list below is authoritative.
+# Debug/internal tools (mgov_search, mgov_readback) may be restricted by the
+# registration surface in future versions.
+provides_tools:
+  - mgov_status
+  - mgov_audit_query
+  - mgov_policy_evaluate
+  - mgov_search
+  - mgov_list_sources
+  - mgov_list_entries
+  - mgov_readback
+  - mgov_write_entry
+  - mgov_delete_entry
+  - mgov_supersede_entry
+  - mgov_check_evidence

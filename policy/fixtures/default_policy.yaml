@@ -1,0 +1,294 @@
+# Default v1 conservative policy matrix for memory_governor.
+# Each row defines read, write, delete, export, and retention rules for a memory class.
+
+policy_id: "default-v1"
+description: "Conservative v1 policy: local low-risk writes allowed; cloud writes staged; deletes staged with readback."
+version: "2026-06-06-1"
+
+rules:
+  - rule_id: "unclassified"
+    memory_class: "UNCLASSIFIED"
+    scope: "session"
+    read:
+      allowed_sources: ["builtin", "holographic", "honcho", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: false
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      dedup_check: false
+      conflict_check: false
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: false
+      readback_verify: true
+    export:
+      exportability: "INTERNAL_ONLY"
+    retention:
+      ttl_days: 7
+      stale_after_days: 3
+      refresh_policy: "expire_or_refresh"
+    description: "Unclassified content: permissive read, conservative write/delete."
+  - rule_id: "task-state"
+    memory_class: "TASK_STATE"
+    scope: "session"
+    read:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: false
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "ALLOW"
+      authority_required: null
+      dedup_check: false
+      conflict_check: false
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: false
+      readback_verify: false
+    export:
+      exportability: "INTERNAL_ONLY"
+    retention:
+      ttl_days: 7
+      stale_after_days: 3
+      refresh_policy: "expire_or_refresh"
+    description: "Session-scoped task state: allow local writes, expire quickly."
+  - rule_id: "session-episode"
+    memory_class: "SESSION_EPISODE"
+    scope: "session"
+    read:
+      allowed_sources: ["builtin", "holographic", "honcho", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: true
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "ALLOW"
+      authority_required: null
+      dedup_check: false
+      conflict_check: false
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "INTERNAL_ONLY"
+    retention:
+      ttl_days: 30
+      stale_after_days: 14
+      refresh_policy: "summarize_then_archive"
+    description: "Session transcripts and episodes: allow local evidence writes; stage cloud writes."
+  - rule_id: "profile-fact"
+    memory_class: "PROFILE_FACT"
+    scope: "user"
+    read:
+      allowed_sources: ["builtin", "honcho", "holographic", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "PII"
+      require_citations: true
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "EXPLICIT_USER"
+      dedup_check: true
+      conflict_check: true
+    delete:
+      gate: "STAGE"
+      authority_required: "EXPLICIT_USER"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "USER_EXPORTABLE"
+    retention:
+      ttl_days: null
+      stale_after_days: 90
+      refresh_policy: "confirm_or_supersede"
+    description: "Durable user profile facts: stage unless explicitly user-requested; require dedup and conflict checks."
+  - rule_id: "preference"
+    memory_class: "PREFERENCE"
+    scope: "user"
+    read:
+      allowed_sources: ["builtin", "honcho", "holographic", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: false
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "SOURCE_BACKED"
+      dedup_check: true
+      conflict_check: true
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "USER_EXPORTABLE"
+    retention:
+      ttl_days: null
+      stale_after_days: 60
+      refresh_policy: "confirm_or_supersede"
+    description: "User preferences: stage inferred preferences; allow explicit low-risk preferences."
+  - rule_id: "project-convention"
+    memory_class: "PROJECT_CONVENTION"
+    scope: "project"
+    read:
+      allowed_sources: ["builtin", "holographic", "honcho", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: true
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "SOURCE_BACKED"
+      dedup_check: true
+      conflict_check: true
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "INTERNAL_ONLY"
+    retention:
+      ttl_days: null
+      stale_after_days: 180
+      refresh_policy: "confirm_or_supersede"
+    description: "Project conventions: require source-backed evidence; stage all writes."
+  - rule_id: "derived-summary"
+    memory_class: "DERIVED_SUMMARY"
+    scope: "user"
+    read:
+      allowed_sources: ["builtin", "holographic", "honcho", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: true
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      dedup_check: true
+      conflict_check: true
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "INTERNAL_ONLY"
+    retention:
+      ttl_days: 90
+      stale_after_days: 30
+      refresh_policy: "summarize_then_archive"
+    description: "Derived summaries: stage; cite source memories; expire aggressively."
+  - rule_id: "procedural-instruction"
+    memory_class: "PROCEDURAL_INSTRUCTION"
+    scope: "agent"
+    read:
+      allowed_sources: ["builtin"]
+      denied_sources: ["honcho", "holographic", "local_fixture"]
+      max_sensitivity: "SECRET"
+      require_citations: true
+    write:
+      allowed_sources: ["builtin", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      dedup_check: true
+      conflict_check: true
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "NON_EXPORTABLE"
+    retention:
+      ttl_days: null
+      stale_after_days: 365
+      refresh_policy: "confirm_or_supersede"
+    description: "Agent procedural instructions: only built-in source; high sensitivity; staged."
+  - rule_id: "sensitive-fact"
+    memory_class: "SENSITIVE_FACT"
+    scope: "user"
+    read:
+      allowed_sources: ["builtin"]
+      denied_sources: ["honcho", "holographic", "local_fixture"]
+      max_sensitivity: "SECRET"
+      require_citations: false
+    write:
+      allowed_sources: ["builtin", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "EXPLICIT_USER"
+      dedup_check: false
+      conflict_check: false
+    delete:
+      gate: "STAGE"
+      authority_required: "EXPLICIT_USER"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "NON_EXPORTABLE"
+    retention:
+      ttl_days: null
+      stale_after_days: 30
+      refresh_policy: "confirm_or_supersede"
+    description: "Sensitive facts: local-only built-in; stage; explicit-user gate; non-exportable."
+  - rule_id: "external-knowledge"
+    memory_class: "EXTERNAL_KNOWLEDGE"
+    scope: "user"
+    read:
+      allowed_sources: ["honcho", "holographic", "builtin", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: true
+    write:
+      allowed_sources: []
+      gate: "BLOCK"
+      authority_required: null
+      dedup_check: false
+      conflict_check: false
+    delete:
+      gate: "BLOCK"
+      authority_required: null
+      fanout_required: false
+      readback_verify: false
+    export:
+      exportability: "INTERNAL_ONLY"
+    retention:
+      ttl_days: 30
+      stale_after_days: 7
+      refresh_policy: "expire_or_refresh"
+    description: "External knowledge: treat as evidence, not canon; block durable writes."
+  - rule_id: "checkable-claim"
+    memory_class: "CHECKABLE_CLAIM"
+    scope: "user"
+    read:
+      allowed_sources: ["builtin", "holographic", "honcho", "local_fixture"]
+      denied_sources: []
+      max_sensitivity: "NORMAL"
+      require_citations: true
+    write:
+      allowed_sources: ["builtin", "holographic", "local_fixture"]
+      gate: "STAGE"
+      authority_required: "MECHANICALLY_CHECKED"
+      dedup_check: true
+      conflict_check: true
+    delete:
+      gate: "STAGE"
+      authority_required: "OPERATOR_REVIEWED"
+      fanout_required: true
+      readback_verify: true
+    export:
+      exportability: "USER_EXPORTABLE"
+    retention:
+      ttl_days: null
+      stale_after_days: 90
+      refresh_policy: "confirm_or_supersede"
+    description: "Checkable claims: require mechanical check before commit; stage otherwise."

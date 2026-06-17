@@ -1,0 +1,27 @@
+# Python/cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Local/editor state
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Hermes/user-local runtime state
+.hermes/

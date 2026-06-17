@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hermes-memory-governor"
+version = "0.1.0"
+description = "Hermes plugin for local memory governance policy and adapter orchestration"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.setuptools]
+packages = [
+  "memory_governor",
+  "memory_governor.adapters",
+  "memory_governor.audit",
+  "memory_governor.checks",
+  "memory_governor.policy",
+  "memory_governor.schemas",
+]
+package-dir = { "memory_governor" = "." }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
